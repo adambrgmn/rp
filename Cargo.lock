@@ -216,7 +216,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "repo"
+name = "rp"
 version = "0.1.0"
 dependencies = [
  "inquire",
