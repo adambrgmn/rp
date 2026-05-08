@@ -56,6 +56,10 @@ fn main() {
         .spawn()
         .expect("failed to launch VS Code");
 
-    let err = Command::new("claude").current_dir(&selection.path).exec();
+    let err = Command::new("claude")
+        .current_dir(&selection.path)
+        .arg("--dangerously-skip-permissions")
+        .env("IS_SANDBOX", "1")
+        .exec();
     eprintln!("failed to exec claude: {err}");
 }
