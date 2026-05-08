@@ -1,4 +1,5 @@
 use inquire::Select;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use walkdir::WalkDir;
@@ -36,38 +37,6 @@ fn find_repos(root: &Path) -> Vec<Repo> {
     repos
 }
 
-fn shell_quote(s: &str) -> String {
-    format!("'{}'", s.replace('\'', "'\\''"))
-}
-
-fn launch_claude_in_ghostty(path: &Path) {
-    let quoted = shell_quote(&path.display().to_string());
-
-    let script = format!(
-        r#"tell application "Ghostty"
-    if running then
-        activate
-        tell application "System Events" to keystroke "t" using command down
-        delay 0.3
-    else
-        activate
-        delay 0.5
-    end if
-end tell
-tell application "System Events"
-    keystroke "cd {} && claude"
-    key code 36
-end tell"#,
-        quoted
-    );
-
-    Command::new("osascript")
-        .arg("-e")
-        .arg(&script)
-        .status()
-        .expect("failed to run osascript");
-}
-
 fn main() {
     let home = std::env::var("HOME").expect("HOME env var not set");
     let root = Path::new(&home).join("Developer");
@@ -82,10 +51,11 @@ fn main() {
         Err(_) => return,
     };
 
-    launch_claude_in_ghostty(&selection.path);
-
     Command::new("code")
         .arg(&selection.path)
         .spawn()
         .expect("failed to launch VS Code");
+
+    let err = Command::new("claude").current_dir(&selection.path).exec();
+    eprintln!("failed to exec claude: {err}");
 }
